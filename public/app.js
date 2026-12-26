@@ -39,7 +39,11 @@ async function loadMenu() {
 }
 
 function renderCategories() {
-  const categories = ['All', ...new Set(dishes.map((d) => d.category))];
+  const uniqueCats = [...new Set(dishes.map((d) => d.category))];
+  const orderedCats = uniqueCats.includes('Main Course')
+    ? ['Main Course', ...uniqueCats.filter((c) => c !== 'Main Course')]
+    : uniqueCats;
+  const categories = ['All', ...orderedCats];
   categoryTabsEl.innerHTML = categories
     .map(
       (cat) =>
@@ -95,12 +99,38 @@ function renderDishes() {
                      <button onclick="updateQty(${dish.id}, 1)" aria-label="Increase">+</button>
                    </div>`
             }
+            <button class="wa-quick-btn" onclick="orderSingleDish(${dish.id})" title="Order on WhatsApp" aria-label="Order ${escapeHtml(dish.name)} on WhatsApp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.19.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/>
+              </svg>
+            </button>
           </div>
         </article>
       `;
     })
     .join('');
 }
+
+window.orderSingleDish = function (dishId) {
+  const dish = dishes.find((d) => d.id === dishId);
+  if (!dish) return;
+  const whatsappNo = (hotel.whatsapp_no || '').replace(/[^\d]/g, '');
+  if (!whatsappNo) {
+    alert('WhatsApp number is not configured by the hotel yet.');
+    return;
+  }
+  const qty = cart[dishId] || 1;
+  const sub = qty * Number(dish.price);
+  const lines = [
+    `*${hotel.name || 'Hotel Menu'}*`,
+    '*New Order*',
+    '',
+    `• ${qty} × ${dish.name} — ₹${sub.toFixed(2)}`,
+    '',
+    `*Total: ₹${sub.toFixed(2)}*`
+  ];
+  window.open(`https://wa.me/${whatsappNo}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+};
 
 window.updateQty = function (dishId, delta) {
   const next = (cart[dishId] || 0) + delta;
@@ -185,7 +215,7 @@ document.getElementById('sendWhatsappBtn').addEventListener('click', () => {
   const note = document.getElementById('customerNote').value.trim();
 
   let total = 0;
-  let lines = [`*New Order - ${hotel.name || 'Hotel Menu'}*`, ''];
+  let lines = [`*${hotel.name || 'Hotel Menu'}*`, '*New Order*', ''];
   items.forEach(({ dish, qty }) => {
     const sub = qty * Number(dish.price);
     total += sub;

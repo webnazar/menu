@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Menu</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="hotel-header">
+    <div class="hotel-header-inner">
+      <div class="hotel-top">
+        <h1 class="hotel-name" id="hotelName">Loading Menu...</h1>
+        <span class="hotel-badge" id="hotelType">Menu</span>
+      </div>
+      <div class="hotel-meta">
+        <span id="hotelAddress"></span>
+        <span id="hotelContact"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search dishes..."
+        aria-label="Search dishes"
+      />
+      <div class="category-tabs" id="categoryTabs"></div>
+    </div>
+
+    <section class="menu-list" id="menuList">
+      <div class="empty-state">Loading dishes...</div>
+    </section>
+  </main>
+
+  <!-- Sticky Cart Bar -->
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="cart-summary">
+      <span class="cart-count" id="cartCount">0 items</span>
+      <span class="cart-total" id="cartTotal">₹0.00</span>
+    </div>
+    <button class="view-order-btn" id="openOrderBtn">Order on WhatsApp</button>
+  </div>
+
+  <!-- Order Summary Modal -->
+  <div class="modal-backdrop hidden" id="orderModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Your Order</h2>
+        <button class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="order-items" id="orderItemsList"></div>
+
+      <div class="order-item-row" style="font-weight: 700; font-size: 1.05rem; margin-bottom: 14px;">
+        <span>Total</span>
+        <span id="modalTotal">₹0.00</span>
+      </div>
+
+      <div class="form-group">
+        <label for="customerName">Your Name (optional)</label>
+        <input type="text" id="customerName" class="form-control" placeholder="e.g. Rahul" />
+      </div>
+
+      <div class="form-group">
+        <label for="customerNote">Table No / Delivery Address / Note (optional)</label>
+        <textarea id="customerNote" class="form-control" rows="2" placeholder="e.g. Table 4 or 12 Park Road, less spicy"></textarea>
+      </div>
+
+      <button class="whatsapp-btn" id="sendWhatsappBtn">Send Order on WhatsApp</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login - Hotel Menu</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="admin-nav">
+    <strong>Hotel Menu Admin</strong>
+    <a href="/" style="font-size: 0.85rem; color: #cbd5e1;">View Menu ↗</a>
+  </nav>
+
+  <main class="container">
+    <section class="admin-card" style="max-width: 400px; margin: 48px auto;">
+      <h2 style="margin-bottom: 14px;">Admin Login</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminUsername">Username</label>
+          <input type="text" id="adminUsername" class="form-control" required placeholder="admin" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" class="form-control" required placeholder="admin" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">Login</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    if (localStorage.getItem('admin_token')) {
+      window.location.href = '/admin/';
+    }
+
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      setTimeout(() => toastEl.classList.add('hidden'), 2500);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('adminUsername').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('admin_token', data.token);
+        window.location.href = '/admin/';
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
